@@ -4,7 +4,7 @@ A converter for CoREStack data to cloud-native forms.
 
 ## Overview
 
-This project provides a FastAPI-based REST API and a background worker system (using RQ and Redis) to convert geographical data into cloud-native formats. It leverages high-performance data processing libraries like DuckDB, Polars, and GeoPandas.
+This project provides a FastAPI-based REST API and a background worker system (using RQ and Redis) to convert CoRE Stack geographical data into cloud-native formats (GeoParquet 1.1.0 and Hive-partitioned Parquet). It leverages high-performance data processing libraries including **DuckDB**, **Polars**, **polars-st**, and **PyArrow**.
 
 ## Architecture
 
@@ -42,14 +42,15 @@ If you are running outside of Docker for development, you can use `uv` (as the p
 
 ## API Endpoints
 
-* `GET /`: Health check to verify Redis connection and worker status.
+* `GET /`: Health check to verify Redis connection and worker status across all queues.
 * `GET /api/v1/status?task_id={id}`: Get the status of a specific background job.
-* `POST /api/v1/vector/layers`: Submit a request to convert vector layers.
-* `POST /api/v1/vector/create_base_cache`: Submit a request to create a base cache for layers.
+* `POST /api/v1/vector/layers`: Submit a request to convert and merge vector layers using a TOML descriptor.
+* `POST /api/v1/vector/create_base_cache`: Submit a request to pre-convert and Hilbert-sort a base geometry layer.
+* `POST /api/v1/vector/standardise`: Submit a request to standardise pre-existing static/annual/sub-annual Parquet files.
 
 ## Tech Stack
 
 * **Web Framework**: FastAPI, Uvicorn
-* **Data Processing**: DuckDB, Polars, GeoPandas
+* **Data Processing**: DuckDB, Polars, polars-st, PyArrow
 * **Task Queue**: RQ, Redis
-* **Cloud Storage**: Boto3, S3FS
+* **Cloud Storage**: s3fs, fsspec, DuckDB `aws` / `httpfs` extensions

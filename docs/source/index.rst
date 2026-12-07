@@ -6,7 +6,7 @@
 cs-geodata documentation
 ========================
 
-A tool to clean and normalize the CoRE Stack data. It classifies the data as entities and builds up teh asscoiated layers around it.
+A tool to clean and normalize CoRE Stack data into cloud-native GeoParquet and Parquet datasets. It classifies the data into core spatial entities, merges associated attribute layers around them, and separates static geometries from annual and sub-annual time series.
 
 Currently tested on:
 1. Microwatershed
@@ -18,6 +18,7 @@ Currently tested on:
    :caption: Contents:
 
    getting_started
+   usage
    settings
    descriptor
    architecture

@@ -1,79 +1,130 @@
 # Descriptor TOML Reference
 
-Every pipeline run is driven by a single TOML file — the **descriptor**. It tells the system what entity to build, which base layer to use, which attribute layers to join, and how to clean each one.
+Every full conversion pipeline run is driven by a single TOML file — the **descriptor**. It tells `cs-geodata` what spatial entity to build, which base geometry layer to use, which attribute layers to download and join, how to clean/rename/scale columns, and how to partition and size the output Parquet files.
 
-Pass it to the API via `POST /api/v1/vector/layers` as the `descriptor_url` field (S3 URI, HTTPS URL, or GitHub raw URL).
+*Why declarative TOML descriptors?* Separating dataset definitions from Python pipeline code allows adding new entities (microwatersheds, waterbodies, tehsils) or new GeoServer attribute layers without modifying or redeploying worker code. It also lets `cs-geodata` record the exact validated descriptor inside `metadata.json` alongside every output dataset for full reproducibility.
+
+Pass the descriptor to the API via `POST /api/v1/vector/layers` as `descriptor_url` (S3 URI, HTTPS URL, GitHub raw URL, or local path accessible to the worker).
+
+---
 
 ## Top-Level Fields
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `entity` | string | ✅ | Logical name for the base unit (e.g. `"mws"`, `"village"`). |
-| `key` | string | ✅ | Join key column shared across all layers (e.g. `"mws_id"`). |
-| `geometry` | string | | Geometry column name. Default: `"geometry"`. |
-| `base` | string | ✅ | Name of the `[[layers]]` entry that is the base geometry. |
-| `active_locations` | string | | URL to a CSV mapping tehsils to version numbers. Omit to process all tehsils without version filtering. Also accepted as `layer_version`. |
-| `min_version` | float | | Minimum layer version to include (inclusive). Default: `0.0`. |
-| `max_version` | float | | Maximum layer version to include (inclusive). Default: `9999.0`. |
-| `super_layer_source` | string | | Path or S3 URI to a boundary file used for hierarchical partitioning (e.g. basin boundaries). Must be paired with `super_field`. |
-| `super_field` | string | | Column inside the super-layer file whose value is assigned to every base entity via centroid-in-polygon join. Must be paired with `super_layer_source`. |
-| `super_layer_key` | string | | Informational key column in the super-layer (not used in joins). |
-| `partition_by` | string | | Output Hive partition column. Usually the same as `super_field`. |
-| `add_admin` | bool | | If `true`, runs a polygon-intersection join against tehsil boundaries to fill `state`/`district`/`tehsil` (as lists of strings) for any rows with null admin columns. Default: `false`. |
+| Field | Type | Required | Default | Description |
+|---|---|---|---|---|
+| `entity` | `str` | Yes | — | Logical name for the base entity unit (e.g. `"mws"`, `"village"`, `"tehsil"`). |
+| `key` | `str` | Yes | — | Join key column shared across all layers after renaming (e.g. `"mws_id"`). Also guaranteed to receive a Parquet Bloom filter. |
+| `geometry` | `str` | No | `"geometry"` | Geometry column name in the descriptor model. Note: the pipeline standardizes `geom` → `geometry` internally. |
+| `base` | `str` | Yes | — | `name` of the `[[layers]]` entry that serves as the base geometry. Must match exactly one `[[layers]]` entry. |
+| `active_locations` | `str` | No | `None` | URL or S3 URI to a CSV mapping tehsils to algorithm version numbers (mapped internally to `layer_version`; either key is accepted in TOML). Omit to skip tehsil WFS downloads and process only the base layer. |
+| `min_version` | `float` | No | `0.0` | Minimum `Algorithm Version` to include (inclusive). |
+| `max_version` | `float` | No | `9999.0` | Maximum `Algorithm Version` to include (inclusive). |
+| `super_layer_source` | `str` | No | `None` | Path or S3 URI to a super-layer boundary file (e.g. river basins GeoJSON) used for hierarchical partitioning. **Must be paired with `super_field`.** |
+| `super_field` | `str` | No | `None` | Column inside `super_layer_source` copied onto each base entity via centroid-in-polygon spatial join (`ST_Within(ST_Centroid(base_geom), super_geom)`). **Must be paired with `super_layer_source`.** |
+| `super_layer_key` | `str` | No | `None` | Informational key column name in the super-layer (not used in joins). |
+| `add_admin` | `bool` | No | `false` | When `true`, forces a polygon-intersection join against `TEHSIL_BOUNDS` to populate `state`/`district`/`tehsil` (`List[String]`) for rows with missing admin columns. (Note: if any base entity lacks admin columns after merging, the admin fill also runs automatically.) |
 
 ```toml
 entity = "mws"
 key = "mws_id"
 base = "mws_boundaries"
 min_version = 1.1
-max_version = 2
+max_version = 2.0
 active_locations = "s3://my-bucket/metadata/layer_version.csv"
 
 super_layer_source = "s3://my-bucket/stac_pan_india/basin.geojson"
 super_field = "ba_name"
-partition_by = "ba_name"
 add_admin = true
 ```
+
+> [!IMPORTANT]
+> If `base` points to a pre-converted `.parquet` file (for example, built earlier with `POST /api/v1/vector/create_base_cache`), `run_pipeline` scans that Parquet file directly and skips `convert_base`. Make sure your pre-cached base Parquet already includes `super_field` (by passing `super_layer_source` and `super_field` to `/create_base_cache`), or point `base` at the raw GeoJSON/Shapefile so `run_pipeline` performs the super-layer join on the fly.
+
+### `active_locations` CSV Schema
+
+When `active_locations` (or `layer_version`) is provided, the pipeline expects a CSV with these exact header names:
+
+| Column | Description |
+|---|---|
+| `State` | Human-readable state name (e.g. `"Karnataka"`). |
+| `District` | Human-readable district name (e.g. `"Bengaluru Rural"`). |
+| `Tehsil` | Human-readable tehsil/block name (e.g. `"Devanahalli"`). |
+| `Algorithm Version` | Numeric version parsed as `Float64` and filtered against `[min_version, max_version]`. |
+
+---
+
+## `[converted_files]` Output Configuration
+
+Partitioning and Parquet row-group sizing are configured per output category via nested `[converted_files.*]` tables.
+
+*Why per-category row group sizes?* Static rows carry multi-KB WKB polygon geometries, so smaller row groups (`22000`) keep spatial bounding-box pruning tight and memory usage bounded. Annual and sub-annual rows are narrow scalar records, so larger row groups (`280000`) improve dictionary/ZSTD compression ratios and scan throughput.
+
+| Section | Field | Type | Default | Description |
+|---|---|---|---|---|
+| `[converted_files.static]` | `partition_by` | `list[str]` | `None` | Ordered list of Hive partition columns (e.g. `["ba_name"]`). Omit for a single `static.parquet` file. |
+| `[converted_files.static]` | `row_group_size` | `int` | `22000` | Target Parquet row group size for static GeoParquet output. |
+| `[converted_files.annual]` | `partition_by` | `list[str]` | `None` | Ordered list of Hive partition columns (e.g. `["ba_name", "year"]` or `["year"]`). |
+| `[converted_files.annual]` | `row_group_size` | `int` | `280000` | Target Parquet row group size for annual output and intermediate layer sinks. |
+| `[converted_files.sub_annual]` | `partition_by` | `list[str]` | `None` | Ordered list of Hive partition columns (e.g. `["ba_name", "year"]` or `["year"]`). |
+| `[converted_files.sub_annual]` | `row_group_size` | `int` | `280000` | Target Parquet row group size for sub-annual output. |
+
+```toml
+[converted_files.static]
+partition_by = ["ba_name"]
+row_group_size = 22000
+
+[converted_files.annual]
+partition_by = ["ba_name", "year"]
+row_group_size = 280000
+
+[converted_files.sub_annual]
+partition_by = ["ba_name", "year"]
+row_group_size = 280000
+```
+
+> [!WARNING]
+> If any column listed in `partition_by` (other than temporal columns `"year"` and `"date"`) exists on the base layer and contains `null` values (e.g. polygons falling outside `super_layer_source`), **those rows are dropped before merging** with a warning logged.
 
 ---
 
 ## `[[layers]]` Entries
 
-Each layer is declared as an array-of-tables entry. One entry must match the `base` field at the top level; all others are attribute layers.
+Each layer is declared as a TOML array-of-tables (`[[layers]]`) entry. Exactly one entry must match the top-level `base` name; all other `type = "collection"` entries are treated as attribute layers.
 
-### Common Fields
+> [!NOTE]
+> Non-base layers with `type = "item"` are currently ignored by `LayerConversionRequest.attribute_layers` — only `type = "collection"` layers are dispatched to the `meta` queue.
+
+### Layer Fields
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `name` | string | ✅ | Unique layer identifier. The base layer `name` must match the top-level `base` field. |
-| `type` | string | ✅ | `"item"` — single pan-India file. `"collection"` — tehsil-partitioned WFS. |
-| `source` | string | (`"item"` only) | Path or S3 URI to the source file. |
-| `url_template` | string | (`"collection"` only) | WFS URL template with `{district}` and `{tehsil}` placeholders. |
-| `stac_item` | string | | STAC item URL, used for schema/CRS inference. |
-| `sample_item` | string | | STAC collection URL, used for schema preview. |
-| `drop` | list[string] | | Column names to drop after reading. |
-| `rename` | table | | Column rename map. Supports glob patterns (e.g. `k_* = "kharif_*"`). Case-insensitive. |
-| `scale` | table | | Map of column name (or glob) to a float multiplication factor. |
+| `name` | `str` | Yes | Unique layer identifier. Used to derive the 2-character column prefix for attribute layers (see [Data Checks](data_checks.md)). |
+| `type` | `"item" \| "collection"` | Yes | `"item"` for a single pan-India file (used for the base layer); `"collection"` for tehsil-partitioned GeoServer WFS layers. |
+| `source` | `str` | (`"item"` base) | Path or S3 URI to the source file (Parquet, GeoJSON, Shapefile, GeoPackage). |
+| `url_template` | `str` | (`"collection"`) | WFS URL template containing `{district}` and `{tehsil}` placeholders. |
+| `stac_item` | `str` | No | Optional STAC item URL (metadata/informational). |
+| `sample_item` | `str` | No | Optional STAC collection URL (metadata/informational). |
+| `drop` | `list[str]` | No | Column names or glob patterns (`*`, `?`) to drop after reading (matched case-insensitively). |
+| `rename` | `table` | No | Column rename map (`old = "new"`). Supports exact case-insensitive names and single-`*` glob patterns. |
+| `scale` | `table` | No | Map of column name or glob pattern (`*`, `?`) to a `float` multiplier (values are cast to `Float64` and multiplied). |
 
-### `type = "item"` — Base / Pan-India Layer
-
-Use for a single file that covers all locations (typically the base geometry layer).
+### Base Layer Example (`type = "item"`)
 
 ```toml
 [[layers]]
 name = "mws_boundaries"
 type = "item"
 source = "s3://my-bucket/base_converted/mws_basins.parquet"
-drop = ["id"]
+drop = ["id", "fid_*"]
 
 [layers.rename]
 uid = "mws_id"
 geom = "geometry"
 ```
 
-### `type = "collection"` — WFS Attribute Layer
+### Attribute Layer Example (`type = "collection"`)
 
-Use for layers served via GeoServer WFS, partitioned by district and tehsil. The system downloads one GeoJSON slice per active tehsil in parallel.
+The `{district}` and `{tehsil}` placeholders are populated using `clean_label()` (lowercase, non-alphanumeric runs collapsed to `_`).
 
 ```toml
 [[layers]]
@@ -88,46 +139,45 @@ terrainClu = "terr_cluster_id"
 geom = "geometry"
 ```
 
-The `{district}` and `{tehsil}` placeholders are filled with slug-form names (lowercase, non-alphanumeric → `_`).
+### Glob Patterns in `rename`, `drop`, and `scale`
 
-### Glob Patterns in `rename` and `scale`
+* **`rename`**: Supports a single `*` wildcard in keys (matched case-insensitively) and substitutes the captured substring into `*` in the target value:
+  ```toml
+  [layers.rename]
+  "k_*" = "kharif_*"   # k_2018 -> kharif_2018, k_2019 -> kharif_2019
+  ```
+* **`drop`**: Supports `fnmatch`-style `*` and `?` wildcards (case-insensitive):
+  ```toml
+  drop = ["tmp_*", "fid"]
+  ```
+* **`scale`**: Supports `fnmatch`-style `*` and `?` wildcards (case-insensitive):
+  ```toml
+  [layers.scale]
+  "area_*" = 0.0001    # converts m² to hectares for every area_* column
+  ```
 
-Both `rename` and `scale` support `*` as a wildcard:
+---
+
+## Output Directory Layout
+
+The pipeline writes up to three data outputs plus `metadata.json` under `output_path`:
 
 ```text
-[layers.rename]
-k_* = "kharif_*"   # k_2018 → kharif_2018, k_2019 → kharif_2019
-
-[layers.scale]
-"area_*" = 0.0001  # converts m² to ha for any column starting with area_
-```
-
----
-
-## Output Structure
-
-The pipeline writes three output directories under `output_path`:
-
-```
 output_path/
-├── static/          # GeoParquet — geometry + identity + non-temporal columns
-├── sub-annual/      # Long Parquet — one row per (entity_key, date)
-│   └── year=YYYY/
-└── annual/          # Long Parquet — one row per (entity_key, year)
-    └── year=YYYY/
+├── metadata.json            # UTC timestamp + full serialized descriptor
+├── static/                  # GeoParquet 1.1.0 (when static.partition_by is set)
+│   └── ba_name=Cauvery/
+│       └── data_0.parquet
+├── annual/                  # Long Parquet (when annual.partition_by is set)
+│   └── ba_name=Cauvery/
+│       └── year=2023/
+│           └── data_0.parquet
+└── sub-annual/              # Long Parquet (when sub_annual.partition_by is set)
+    └── ba_name=Cauvery/
+        └── year=2023/
+            └── data_0.parquet
 ```
 
-If `partition_by` is set, an outer Hive partition level is added:
+When `partition_by` is omitted for `static`, a single `output_path/static.parquet` file is written instead of a `static/` directory.
 
-```
-static/ba_name=Cauvery/part-0.parquet
-annual/ba_name=Cauvery/year=2023/part-0.parquet
-```
-
----
-
-## Full Example
-
-See [`descriptors/mws.toml`](https://github.com/ApoorvaKashyap/cs-geodata/blob/main/descriptors/mws.toml) for a complete working descriptor.
-
-For a step-by-step trace of how a descriptor drives a full pipeline run, see [Data Flow](data_flow.md).
+For a complete end-to-end descriptor example and API submission walkthrough, see [Usage Guide](usage.md). For a step-by-step trace of how the pipeline executes a descriptor, see [Data Flow](data_flow.md).
