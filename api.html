@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>FastAPI Endpoints - cs-geodata documentation</title><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="API Reference" href="autoapi/index.html" /><link rel="prev" title="Data Checks and Cleaning" href="data_checks.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="FastAPI Endpoints"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="index.html">
+      
+      
+      <strong>cs-geodata</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials"></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><p class="caption" role="heading" aria-level="3"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="usage.html">Usage Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="settings.html">Configuration &amp; Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="descriptor.html">Descriptor TOML Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data_flow.html">Data Flow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="base_layer_checks.html">Base Layer Pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data_checks.html">Data Checks and Cleaning</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">FastAPI Endpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="autoapi/index.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/api/index.html">api</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/algos/index.html">algos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/merge/index.html">merge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/checks/index.html">checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/layers/index.html">layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/models/index.html">models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/geojson/index.html">geojson</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/configs/index.html">configs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/geojoin/index.html">geojoin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/cleaners/index.html">cleaners</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/simulate/index.html">simulate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/scheduler/index.html">scheduler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/geoparquet/index.html">geoparquet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/work_queue/index.html">work_queue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/redis_client/index.html">redis_client</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/polars_utils/index.html">polars_utils</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/duckdb_funcs/index.html">duckdb_funcs</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#health-monitoring-endpoints">Health &amp; Monitoring Endpoints</a><ul>
+<li><a class="reference internal" href="#get"><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/</span></code></a></li>
+<li><a class="reference internal" href="#get-api-v1-status"><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/status</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#vector-processing-endpoints">Vector Processing Endpoints</a><ul>
+<li><a class="reference internal" href="#post-api-v1-vector-layers"><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/vector/layers</span></code></a></li>
+<li><a class="reference internal" href="#post-api-v1-vector-create-base-cache"><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/vector/create_base_cache</span></code></a></li>
+<li><a class="reference internal" href="#post-api-v1-vector-standardise"><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/vector/standardise</span></code></a></li>
+</ul>
+</li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">cs-geodata</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">FastAPI Endpoints</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="fastapi-endpoints">
+<h1>FastAPI Endpoints<a class="headerlink" href="#fastapi-endpoints" title="Link to this heading">#</a></h1>
+<p>The <code class="docutils literal notranslate"><span class="pre">cs-geodata</span></code> FastAPI service (<code class="docutils literal notranslate"><span class="pre">main.py</span></code>, routers under <code class="docutils literal notranslate"><span class="pre">src/routers/</span></code>) exposes five endpoints for health diagnostics, asynchronous pipeline submission, and job status polling.</p>
+<p>Interactive OpenAPI (Swagger) documentation is also served automatically at <code class="docutils literal notranslate"><span class="pre">/docs</span></code> when the app is running.</p>
+<hr class="docutils" />
+<section id="health-monitoring-endpoints">
+<h2>Health &amp; Monitoring Endpoints<a class="headerlink" href="#health-monitoring-endpoints" title="Link to this heading">#</a></h2>
+<section id="get">
+<h3><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/</span></code><a class="headerlink" href="#get" title="Link to this heading">#</a></h3>
+<p>Health check that verifies the Redis connection and confirms at least one RQ worker is registered for every queue (<code class="docutils literal notranslate"><span class="pre">layers</span></code>, <code class="docutils literal notranslate"><span class="pre">base</span></code>, <code class="docutils literal notranslate"><span class="pre">meta</span></code>).</p>
+<ul>
+<li><p><strong>Parameters</strong>: None.</p></li>
+<li><p><strong>Why check per-queue workers?</strong> A single <code class="docutils literal notranslate"><span class="pre">app</span></code> container without running <code class="docutils literal notranslate"><span class="pre">workers</span></code> will still accept requests, so <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/</span></code> catches misconfigured or disconnected workers before submitting jobs.</p></li>
+<li><p><strong>Responses</strong>:</p>
+<ul>
+<li><p>Healthy (<code class="docutils literal notranslate"><span class="pre">&quot;status&quot;:</span> <span class="pre">&quot;ok&quot;</span></code>):</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ok&quot;</span><span class="p">,</span>
+</span><span data-line="3"><span class="w">  </span><span class="nt">&quot;message&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;All systems connected! Layers workers: 1 Base workers: 1 Meta workers: 1&quot;</span>
+</span><span data-line="4"><span class="p">}</span>
+</span></pre></div>
+</div>
+</li>
+<li><p>Unhealthy (<code class="docutils literal notranslate"><span class="pre">&quot;status&quot;:</span> <span class="pre">&quot;error&quot;</span></code>):</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;error&quot;</span><span class="p">,</span>
+</span><span data-line="3"><span class="w">  </span><span class="nt">&quot;message&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;No workers running for queues: layers, base, meta&quot;</span>
+</span><span data-line="4"><span class="p">}</span>
+</span></pre></div>
+</div>
+<p>or <code class="docutils literal notranslate"><span class="pre">&quot;Redis</span> <span class="pre">connection</span> <span class="pre">or</span> <span class="pre">worker</span> <span class="pre">status</span> <span class="pre">check</span> <span class="pre">failed&quot;</span></code> if <code class="docutils literal notranslate"><span class="pre">client.ping()</span></code> fails.</p>
+</li>
+</ul>
+</li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="get-api-v1-status">
+<h3><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/status</span></code><a class="headerlink" href="#get-api-v1-status" title="Link to this heading">#</a></h3>
+<p>Check the status of any background RQ job across the <code class="docutils literal notranslate"><span class="pre">layers</span></code>, <code class="docutils literal notranslate"><span class="pre">base</span></code>, and <code class="docutils literal notranslate"><span class="pre">meta</span></code> queues (<code class="docutils literal notranslate"><span class="pre">src/work/work_queue.py</span></code>).</p>
+<ul>
+<li><p><strong>Query Parameters</strong>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">task_id</span></code> (<code class="docutils literal notranslate"><span class="pre">string</span></code>, <strong>required</strong>): The RQ job ID returned by any <code class="docutils literal notranslate"><span class="pre">POST</span></code> endpoint.</p></li>
+</ul>
+</li>
+<li><p><strong>Responses</strong>:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span><span class="w"> </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;finished&quot;</span><span class="w"> </span><span class="p">}</span>
+</span></pre></div>
+</div>
+<p>Possible <code class="docutils literal notranslate"><span class="pre">status</span></code> values:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;queued&quot;</span></code> — waiting in Redis for an available worker.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;started&quot;</span></code> — currently executing on a worker.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;finished&quot;</span></code> — completed successfully.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;failed&quot;</span></code> — raised an unhandled exception (check <code class="docutils literal notranslate"><span class="pre">logs/workers.logs</span></code> or container logs for details).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;not</span> <span class="pre">found&quot;</span></code> — no job with <code class="docutils literal notranslate"><span class="pre">task_id</span></code> exists in <code class="docutils literal notranslate"><span class="pre">layers</span></code>, <code class="docutils literal notranslate"><span class="pre">base</span></code>, or <code class="docutils literal notranslate"><span class="pre">meta</span></code>.</p></li>
+</ul>
+</li>
+</ul>
+</section>
+</section>
+<hr class="docutils" />
+<section id="vector-processing-endpoints">
+<h2>Vector Processing Endpoints<a class="headerlink" href="#vector-processing-endpoints" title="Link to this heading">#</a></h2>
+<section id="post-api-v1-vector-layers">
+<h3><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/vector/layers</span></code><a class="headerlink" href="#post-api-v1-vector-layers" title="Link to this heading">#</a></h3>
+<p>Submit a full descriptor-driven conversion and merge job onto the <code class="docutils literal notranslate"><span class="pre">layers</span></code> queue (<code class="docutils literal notranslate"><span class="pre">ConversionRequest</span></code>).</p>
+<ul>
+<li><p><strong>Request Body (<code class="docutils literal notranslate"><span class="pre">application/json</span></code>)</strong>:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Required</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">descriptor_url</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>Yes</p></td>
+<td><p>URL or path to the TOML descriptor file (<code class="docutils literal notranslate"><span class="pre">s3://...</span></code>, <code class="docutils literal notranslate"><span class="pre">https://...</span></code>, GitHub raw URL, or worker-accessible local path).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">output_path</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>Yes</p></td>
+<td><p>Destination directory path or <code class="docutils literal notranslate"><span class="pre">s3://</span></code> URI where <code class="docutils literal notranslate"><span class="pre">static</span></code>, <code class="docutils literal notranslate"><span class="pre">annual</span></code>, <code class="docutils literal notranslate"><span class="pre">sub-annual</span></code>, and <code class="docutils literal notranslate"><span class="pre">metadata.json</span></code> will be written.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li><p><strong>Example Request</strong>:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">&quot;descriptor_url&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;https://raw.githubusercontent.com/org/repo/main/descriptors/mws.toml&quot;</span><span class="p">,</span>
+</span><span data-line="3"><span class="w">  </span><span class="nt">&quot;output_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;s3://my-bucket/outputs/mws/&quot;</span>
+</span><span data-line="4"><span class="p">}</span>
+</span></pre></div>
+</div>
+</li>
+<li><p><strong>Response</strong>:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">&quot;task_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;7f3c8e90-1a2b-4c5d-8e9f-0123456789ab&quot;</span><span class="p">,</span>
+</span><span data-line="3"><span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;QUEUED&quot;</span>
+</span><span data-line="4"><span class="p">}</span>
+</span></pre></div>
+</div>
+</li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="post-api-v1-vector-create-base-cache">
+<h3><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/vector/create_base_cache</span></code><a class="headerlink" href="#post-api-v1-vector-create-base-cache" title="Link to this heading">#</a></h3>
+<p>Submit a standalone job onto the <code class="docutils literal notranslate"><span class="pre">base</span></code> queue (<code class="docutils literal notranslate"><span class="pre">BaseLayers</span></code>) to convert a raw base geometry file (GeoJSON, Shapefile, GeoPackage, etc.) into a Hilbert-sorted ZSTD Parquet file, optionally enriched with a super-layer region via centroid-in-polygon join.</p>
+<ul>
+<li><p><strong>Why pre-cache the base layer?</strong> Converting and Hilbert-sorting pan-India geometry layers (millions of polygons) can take significant time. Caching it once allows multiple downstream <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/vector/layers</span></code> runs to <code class="docutils literal notranslate"><span class="pre">scan_parquet</span></code> the base layer immediately without re-running DuckDB <code class="docutils literal notranslate"><span class="pre">ST_Read</span></code> and <code class="docutils literal notranslate"><span class="pre">ST_Hilbert</span></code>.</p></li>
+<li><p><strong>Request Body (<code class="docutils literal notranslate"><span class="pre">application/json</span></code>)</strong>:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Required</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">base_layer_source</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>Yes</p></td>
+<td><p>—</p></td>
+<td><p>Local path, HTTPS URL, or <code class="docutils literal notranslate"><span class="pre">s3://</span></code> URI to the raw base vector file. Must contain a <code class="docutils literal notranslate"><span class="pre">geom</span></code> column.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">output_path</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>Yes</p></td>
+<td><p>—</p></td>
+<td><p>Destination file path or <code class="docutils literal notranslate"><span class="pre">s3://</span></code> URI for the output Parquet file (e.g. <code class="docutils literal notranslate"><span class="pre">s3://my-bucket/base_converted/mws_basins.parquet</span></code>).</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">super_layer_source</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span> <span class="pre">|</span> <span class="pre">null</span></code></p></td>
+<td><p>No</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">null</span></code></p></td>
+<td><p>Optional path or <code class="docutils literal notranslate"><span class="pre">s3://</span></code> URI to a polygon boundary file (e.g. river basins) for hierarchical partitioning.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">super_field</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span> <span class="pre">|</span> <span class="pre">null</span></code></p></td>
+<td><p>No</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">null</span></code></p></td>
+<td><p>Column name inside <code class="docutils literal notranslate"><span class="pre">super_layer_source</span></code> to assign to each base entity via centroid-in-polygon join. Both <code class="docutils literal notranslate"><span class="pre">super_layer_source</span></code> and <code class="docutils literal notranslate"><span class="pre">super_field</span></code> must be set to enable enrichment.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</li>
+<li><p><strong>Example Request</strong>:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">&quot;base_layer_source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;s3://my-bucket/raw/mws_pan_india.gpkg&quot;</span><span class="p">,</span>
+</span><span data-line="3"><span class="w">  </span><span class="nt">&quot;output_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;s3://my-bucket/base_converted/mws_basins.parquet&quot;</span><span class="p">,</span>
+</span><span data-line="4"><span class="w">  </span><span class="nt">&quot;super_layer_source&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;s3://my-bucket/raw/basins.geojson&quot;</span><span class="p">,</span>
+</span><span data-line="5"><span class="w">  </span><span class="nt">&quot;super_field&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;ba_name&quot;</span>
+</span><span data-line="6"><span class="p">}</span>
+</span></pre></div>
+</div>
+</li>
+<li><p><strong>Response</strong>:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">&quot;task_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;2c91a4d0-6f7b-4111-9a22-abcdef012345&quot;</span><span class="p">,</span>
+</span><span data-line="3"><span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;QUEUED&quot;</span>
+</span><span data-line="4"><span class="p">}</span>
+</span></pre></div>
+</div>
+<p><em>(Returns <code class="docutils literal notranslate"><span class="pre">{}</span></code> if enqueueing fails.)</em></p>
+</li>
+</ul>
+</section>
+<hr class="docutils" />
+<section id="post-api-v1-vector-standardise">
+<h3><code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/vector/standardise</span></code><a class="headerlink" href="#post-api-v1-vector-standardise" title="Link to this heading">#</a></h3>
+<p>Submit a job onto the <code class="docutils literal notranslate"><span class="pre">layers</span></code> queue (<code class="docutils literal notranslate"><span class="pre">StandardiseRequest</span></code>) to apply <code class="docutils literal notranslate"><span class="pre">cs-geodata</span></code> cloud-native conventions directly to <strong>pre-existing</strong> Parquet files, bypassing GeoServer WFS downloads and multi-layer joins.</p>
+<p>Applied conventions:</p>
+<ol class="arabic simple">
+<li><p>Spatial Hilbert sorting on <code class="docutils literal notranslate"><span class="pre">static_input</span></code>, plus <code class="docutils literal notranslate"><span class="pre">h_index</span></code> propagation so <code class="docutils literal notranslate"><span class="pre">annual_input</span></code> / <code class="docutils literal notranslate"><span class="pre">sub_annual_input</span></code> rows match the exact spatial ordering of <code class="docutils literal notranslate"><span class="pre">static</span></code>.</p></li>
+<li><p>GeoParquet <code class="docutils literal notranslate"><span class="pre">1.1.0</span></code> metadata upgrade and <code class="docutils literal notranslate"><span class="pre">bbox</span></code> covering struct column.</p></li>
+<li><p>PyArrow Bloom filters on <code class="docutils literal notranslate"><span class="pre">key</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;id&quot;</span></code> columns, and high-cardinality ($\ge 30%$) string columns.</p></li>
+<li><p>Configurable Hive partitioning and per-layer row group sizes via <code class="docutils literal notranslate"><span class="pre">converted_files</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">data_N.parquet</span></code> filename normalization and <code class="docutils literal notranslate"><span class="pre">metadata.json</span></code> generation.</p></li>
+</ol>
+<ul>
+<li><p><strong>Request Body (<code class="docutils literal notranslate"><span class="pre">application/json</span></code>)</strong>:</p>
+<div class="table-wrapper colwidths-auto docutils container">
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Field</p></th>
+<th class="head"><p>Type</p></th>
+<th class="head"><p>Required</p></th>
+<th class="head"><p>Default</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">static_input</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>Yes</p></td>
+<td><p>—</p></td>
+<td><p>Path or <code class="docutils literal notranslate"><span class="pre">s3://</span></code> URI to the pre-existing static GeoParquet file/glob.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">annual_input</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span> <span class="pre">|</span> <span class="pre">null</span></code></p></td>
+<td><p>No</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">null</span></code></p></td>
+<td><p>Optional path to pre-existing annual Parquet file/glob.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sub_annual_input</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span> <span class="pre">|</span> <span class="pre">null</span></code></p></td>
+<td><p>No</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">null</span></code></p></td>
+<td><p>Optional path to pre-existing sub-annual Parquet file/glob.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">output_path</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span></code></p></td>
+<td><p>Yes</p></td>
+<td><p>—</p></td>
+<td><p>Destination directory for standardised outputs and <code class="docutils literal notranslate"><span class="pre">metadata.json</span></code>. <em>(Note: when temporal inputs are provided, use a local <code class="docutils literal notranslate"><span class="pre">output_path</span></code> as the temporal Bloom filter pass operates on local files.)</em></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">key</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">string</span> <span class="pre">|</span> <span class="pre">null</span></code></p></td>
+<td><p>Conditional</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">null</span></code></p></td>
+<td><p>Entity primary key column (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;mws_id&quot;</span></code>). <strong>Required</strong> whenever <code class="docutils literal notranslate"><span class="pre">annual_input</span></code> or <code class="docutils literal notranslate"><span class="pre">sub_annual_input</span></code> is provided (used to join <code class="docutils literal notranslate"><span class="pre">h_index</span></code> and build Bloom filters).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">converted_files</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ConvertedFilesConfig</span> <span class="pre">|</span> <span class="pre">null</span></code></p></td>
+<td><p>No</p></td>
+<td><p>Defaults (<code class="docutils literal notranslate"><span class="pre">22000</span></code> / <code class="docutils literal notranslate"><span class="pre">280000</span></code>)</p></td>
+<td><p>Nested partition and row-group-size settings for <code class="docutils literal notranslate"><span class="pre">static</span></code>, <code class="docutils literal notranslate"><span class="pre">annual</span></code>, and <code class="docutils literal notranslate"><span class="pre">sub_annual</span></code>.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">converted_files</span></code> sub-object schema:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">static</span></code>: <code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">&quot;partition_by&quot;:</span> <span class="pre">list[str]</span> <span class="pre">|</span> <span class="pre">null,</span> <span class="pre">&quot;row_group_size&quot;:</span> <span class="pre">int</span> <span class="pre">}</span></code> (default <code class="docutils literal notranslate"><span class="pre">null</span></code>, <code class="docutils literal notranslate"><span class="pre">22000</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">annual</span></code>: <code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">&quot;partition_by&quot;:</span> <span class="pre">list[str]</span> <span class="pre">|</span> <span class="pre">null,</span> <span class="pre">&quot;row_group_size&quot;:</span> <span class="pre">int</span> <span class="pre">}</span></code> (default <code class="docutils literal notranslate"><span class="pre">null</span></code>, <code class="docutils literal notranslate"><span class="pre">280000</span></code>)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">sub_annual</span></code>: <code class="docutils literal notranslate"><span class="pre">{</span> <span class="pre">&quot;partition_by&quot;:</span> <span class="pre">list[str]</span> <span class="pre">|</span> <span class="pre">null,</span> <span class="pre">&quot;row_group_size&quot;:</span> <span class="pre">int</span> <span class="pre">}</span></code> (default <code class="docutils literal notranslate"><span class="pre">null</span></code>, <code class="docutils literal notranslate"><span class="pre">280000</span></code>)</p></li>
+</ul>
+</li>
+<li><p><strong>Example Request</strong>:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">&quot;static_input&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/data/raw/mws_static.parquet&quot;</span><span class="p">,</span>
+</span><span data-line="3"><span class="w">  </span><span class="nt">&quot;annual_input&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/data/raw/mws_annual.parquet&quot;</span><span class="p">,</span>
+</span><span data-line="4"><span class="w">  </span><span class="nt">&quot;sub_annual_input&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/data/raw/mws_sub_annual.parquet&quot;</span><span class="p">,</span>
+</span><span data-line="5"><span class="w">  </span><span class="nt">&quot;output_path&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;/data/standardised/mws&quot;</span><span class="p">,</span>
+</span><span data-line="6"><span class="w">  </span><span class="nt">&quot;key&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;mws_id&quot;</span><span class="p">,</span>
+</span><span data-line="7"><span class="w">  </span><span class="nt">&quot;converted_files&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="8"><span class="w">    </span><span class="nt">&quot;static&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="9"><span class="w">      </span><span class="nt">&quot;partition_by&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;ba_name&quot;</span><span class="p">],</span>
+</span><span data-line="10"><span class="w">      </span><span class="nt">&quot;row_group_size&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">22000</span>
+</span><span data-line="11"><span class="w">    </span><span class="p">},</span>
+</span><span data-line="12"><span class="w">    </span><span class="nt">&quot;annual&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="13"><span class="w">      </span><span class="nt">&quot;partition_by&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;ba_name&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;year&quot;</span><span class="p">],</span>
+</span><span data-line="14"><span class="w">      </span><span class="nt">&quot;row_group_size&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">280000</span>
+</span><span data-line="15"><span class="w">    </span><span class="p">},</span>
+</span><span data-line="16"><span class="w">    </span><span class="nt">&quot;sub_annual&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span data-line="17"><span class="w">      </span><span class="nt">&quot;partition_by&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">&quot;ba_name&quot;</span><span class="p">,</span><span class="w"> </span><span class="s2">&quot;year&quot;</span><span class="p">],</span>
+</span><span data-line="18"><span class="w">      </span><span class="nt">&quot;row_group_size&quot;</span><span class="p">:</span><span class="w"> </span><span class="mi">280000</span>
+</span><span data-line="19"><span class="w">    </span><span class="p">}</span>
+</span><span data-line="20"><span class="w">  </span><span class="p">}</span>
+</span><span data-line="21"><span class="p">}</span>
+</span></pre></div>
+</div>
+</li>
+<li><p><strong>Response</strong>:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span>
+</span><span data-line="2"><span class="w">  </span><span class="nt">&quot;task_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;9a8b7c6d-5e4f-3a2b-1c0d-ef9876543210&quot;</span><span class="p">,</span>
+</span><span data-line="3"><span class="w">  </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;QUEUED&quot;</span>
+</span><span data-line="4"><span class="p">}</span>
+</span></pre></div>
+</div>
+</li>
+</ul>
+</section>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="data_checks.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Data Checks and Cleaning</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="autoapi/index.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">API Reference</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Apoorva Kashyap</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials"></div>
+    </div>
+  </div>
+</footer>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script src="_static/shibuya.js?v=50760d75"></script></body>
+</html>

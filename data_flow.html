@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="./">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Data Flow - cs-geodata documentation</title><link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="Base Layer Pipeline" href="base_layer_checks.html" /><link rel="prev" title="Architecture" href="architecture.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <link media="print" rel="stylesheet" type="text/css" href="_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="Data Flow"/>
+    <meta name="twitter:card" content="summary"/>
+  </head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="index.html">
+      
+      
+      <strong>cs-geodata</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials"></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><p class="caption" role="heading" aria-level="3"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="usage.html">Usage Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="settings.html">Configuration &amp; Settings</a></li>
+<li class="toctree-l1"><a class="reference internal" href="descriptor.html">Descriptor TOML Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="architecture.html">Architecture</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Data Flow</a></li>
+<li class="toctree-l1"><a class="reference internal" href="base_layer_checks.html">Base Layer Pipeline</a></li>
+<li class="toctree-l1"><a class="reference internal" href="data_checks.html">Data Checks and Cleaning</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">FastAPI Endpoints</a></li>
+<li class="toctree-l1"><a class="reference internal" href="autoapi/index.html">API Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/api/index.html">api</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/algos/index.html">algos</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/merge/index.html">merge</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/checks/index.html">checks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/layers/index.html">layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/models/index.html">models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/geojson/index.html">geojson</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/configs/index.html">configs</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/geojoin/index.html">geojoin</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/cleaners/index.html">cleaners</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/simulate/index.html">simulate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/scheduler/index.html">scheduler</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/geoparquet/index.html">geoparquet</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/work_queue/index.html">work_queue</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/redis_client/index.html">redis_client</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/polars_utils/index.html">polars_utils</a></li>
+<li class="toctree-l2"><a class="reference internal" href="autoapi/duckdb_funcs/index.html">duckdb_funcs</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#main-vector-pipeline-post-api-v1-vector-layers">Main Vector Pipeline (<code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/vector/layers</span></code>)</a><ul>
+<li><a class="reference internal" href="#step-1-api-receives-and-enqueues-the-request">Step 1 &#8212; API receives and enqueues the request</a></li>
+<li><a class="reference internal" href="#step-2-worker-loads-and-validates-the-descriptor">Step 2 &#8212; Worker loads and validates the descriptor</a></li>
+<li><a class="reference internal" href="#step-3-tehsil-version-filtering">Step 3 &#8212; Tehsil version filtering</a></li>
+<li><a class="reference internal" href="#step-4-base-layer-fetch-standardization">Step 4 &#8212; Base layer fetch &amp; standardization</a></li>
+<li><a class="reference internal" href="#step-5-parallel-per-tehsil-wfs-downloads">Step 5 &#8212; Parallel per-tehsil WFS downloads</a></li>
+<li><a class="reference internal" href="#step-6-per-layer-post-processing-materialization">Step 6 &#8212; Per-layer post-processing &amp; materialization</a></li>
+<li><a class="reference internal" href="#step-7-partition-null-check-and-multi-layer-merge">Step 7 &#8212; Partition null-check and multi-layer merge</a></li>
+<li><a class="reference internal" href="#step-8-admin-boundary-fill-optional-automatic-fallback">Step 8 &#8212; Admin boundary fill (optional / automatic fallback)</a></li>
+<li><a class="reference internal" href="#step-9-column-classification-geoparquet-bloom-filters-and-metadata">Step 9 &#8212; Column classification, GeoParquet &amp; Bloom filters, and metadata</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#standardise-pipeline-post-api-v1-vector-standardise">Standardise Pipeline (<code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/vector/standardise</span></code>)</a></li>
+<li><a class="reference internal" href="#status-polling">Status Polling</a></li>
+<li><a class="reference internal" href="#flow-diagram">Flow Diagram</a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">cs-geodata</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Data Flow</strong>
+        <meta itemprop="position" content="2" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue" role="main">
+          <section id="data-flow">
+<h1>Data Flow<a class="headerlink" href="#data-flow" title="Link to this heading">#</a></h1>
+<p>This document traces a complete pipeline run — from the initial API call through to the final Parquet files and <code class="docutils literal notranslate"><span class="pre">metadata.json</span></code> on disk or S3 — and explains why each stage is structured the way it is.</p>
+<hr class="docutils" />
+<section id="main-vector-pipeline-post-api-v1-vector-layers">
+<h2>Main Vector Pipeline (<code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/vector/layers</span></code>)<a class="headerlink" href="#main-vector-pipeline-post-api-v1-vector-layers" title="Link to this heading">#</a></h2>
+<section id="step-1-api-receives-and-enqueues-the-request">
+<h3>Step 1 — API receives and enqueues the request<a class="headerlink" href="#step-1-api-receives-and-enqueues-the-request" title="Link to this heading">#</a></h3>
+<p>The client sends a <code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/vector/layers</span></code> request with two fields (<code class="docutils literal notranslate"><span class="pre">ConversionRequest</span></code>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">descriptor_url</span></code> — S3 URI, HTTPS URL, or GitHub raw URL pointing to the TOML descriptor.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">output_path</span></code> — destination directory for the output Parquet files (local path or <code class="docutils literal notranslate"><span class="pre">s3://</span></code> URI).</p></li>
+</ul>
+<p>FastAPI enqueues <code class="docutils literal notranslate"><span class="pre">layer_conversion</span></code> onto the <code class="docutils literal notranslate"><span class="pre">layers</span></code> Redis queue with a 24-hour (<code class="docutils literal notranslate"><span class="pre">86400s</span></code>) timeout and immediately returns:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="p">{</span><span class="w"> </span><span class="nt">&quot;task_id&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;abc123&quot;</span><span class="p">,</span><span class="w"> </span><span class="nt">&quot;status&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;QUEUED&quot;</span><span class="w"> </span><span class="p">}</span>
+</span></pre></div>
+</div>
+<p>The client can poll <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/status?task_id=abc123</span></code> at any time.</p>
+</section>
+<hr class="docutils" />
+<section id="step-2-worker-loads-and-validates-the-descriptor">
+<h3>Step 2 — Worker loads and validates the descriptor<a class="headerlink" href="#step-2-worker-loads-and-validates-the-descriptor" title="Link to this heading">#</a></h3>
+<p>An RQ worker dequeues the job and calls <code class="docutils literal notranslate"><span class="pre">load_descriptor(descriptor_url,</span> <span class="pre">output_path)</span></code> via <code class="docutils literal notranslate"><span class="pre">fsspec</span></code>, normalizing <code class="docutils literal notranslate"><span class="pre">active_locations</span></code> → <code class="docutils literal notranslate"><span class="pre">layer_version</span></code> and validating the TOML into a <code class="docutils literal notranslate"><span class="pre">LayerConversionRequest</span></code> via Pydantic:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">base</span></code> must match exactly one <code class="docutils literal notranslate"><span class="pre">[[layers]]</span></code> entry by <code class="docutils literal notranslate"><span class="pre">name</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">super_layer_source</span></code> and <code class="docutils literal notranslate"><span class="pre">super_field</span></code> must both be set or both absent.</p></li>
+</ul>
+<p><em>Why fetch the descriptor on the worker?</em> The API accepts only a lightweight URL + path so descriptor parsing and S3 fetches never block the FastAPI event loop, and updated descriptors take effect without redeploying the API.</p>
+</section>
+<hr class="docutils" />
+<section id="step-3-tehsil-version-filtering">
+<h3>Step 3 — Tehsil version filtering<a class="headerlink" href="#step-3-tehsil-version-filtering" title="Link to this heading">#</a></h3>
+<p>If <code class="docutils literal notranslate"><span class="pre">active_locations</span></code> (<code class="docutils literal notranslate"><span class="pre">layer_version</span></code>) is provided:</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">_fetch_version</span></code> reads the CSV (<code class="docutils literal notranslate"><span class="pre">State</span></code>, <code class="docutils literal notranslate"><span class="pre">District</span></code>, <code class="docutils literal notranslate"><span class="pre">Tehsil</span></code>, <code class="docutils literal notranslate"><span class="pre">Algorithm</span> <span class="pre">Version</span></code>), renames columns to <code class="docutils literal notranslate"><span class="pre">state_name</span></code>, <code class="docutils literal notranslate"><span class="pre">district_name</span></code>, <code class="docutils literal notranslate"><span class="pre">tehsil_name</span></code>, <code class="docutils literal notranslate"><span class="pre">version</span></code>, casts <code class="docutils literal notranslate"><span class="pre">version</span></code> to <code class="docutils literal notranslate"><span class="pre">Float64</span></code>, and sorts by <code class="docutils literal notranslate"><span class="pre">state_name</span></code>.</p></li>
+<li><p>Rows are filtered to <code class="docutils literal notranslate"><span class="pre">[min_version,</span> <span class="pre">max_version]</span></code> (inclusive).</p></li>
+<li><p>If <code class="docutils literal notranslate"><span class="pre">TEST_LIMIT_TEHSILS</span></code> is set, the frame is truncated with <code class="docutils literal notranslate"><span class="pre">.head(TEST_LIMIT_TEHSILS)</span></code>.</p></li>
+</ol>
+<p>If <code class="docutils literal notranslate"><span class="pre">active_locations</span></code> is omitted, an empty <code class="docutils literal notranslate"><span class="pre">tehsils</span></code> LazyFrame is constructed: no WFS attribute downloads are scheduled, and only the base layer (plus optional super-layer enrichment and admin boundary fill) is processed.</p>
+</section>
+<hr class="docutils" />
+<section id="step-4-base-layer-fetch-standardization">
+<h3>Step 4 — Base layer fetch &amp; standardization<a class="headerlink" href="#step-4-base-layer-fetch-standardization" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">_fetch_base</span></code> reads the <code class="docutils literal notranslate"><span class="pre">source</span></code> path from the base <code class="docutils literal notranslate"><span class="pre">[[layers]]</span></code> entry:</p>
+<ol class="arabic simple">
+<li><p>It first tries <code class="docutils literal notranslate"><span class="pre">pl.scan_parquet(base_layer)</span></code>.</p></li>
+<li><p>If that fails (e.g. GeoJSON, Shapefile, GeoPackage), it calls <code class="docutils literal notranslate"><span class="pre">convert_base</span></code> to ingest via DuckDB <code class="docutils literal notranslate"><span class="pre">ST_Read</span></code>, sort by <code class="docutils literal notranslate"><span class="pre">ORDER</span> <span class="pre">BY</span> <span class="pre">ST_Hilbert(geom)</span></code>, optionally run the centroid-in-polygon super-layer join (<code class="docutils literal notranslate"><span class="pre">ST_Within(ST_Centroid(b._geom),</span> <span class="pre">s._poly)</span></code>), and write <code class="docutils literal notranslate"><span class="pre">{source}.converted.parquet</span></code>.</p></li>
+</ol>
+<blockquote>
+<div><p>[!NOTE]
+Because <code class="docutils literal notranslate"><span class="pre">pl.scan_parquet</span></code> returns immediately on existing <code class="docutils literal notranslate"><span class="pre">.parquet</span></code> files, <code class="docutils literal notranslate"><span class="pre">super_layer_source</span></code> / <code class="docutils literal notranslate"><span class="pre">super_field</span></code> enrichment only runs automatically when the base source is non-Parquet. If using a pre-cached Parquet file from <code class="docutils literal notranslate"><span class="pre">/api/v1/vector/create_base_cache</span></code>, ensure the super-layer join was performed when building that cache.</p>
+</div></blockquote>
+<p>Next, <code class="docutils literal notranslate"><span class="pre">run_pipeline</span></code> applies the base layer’s <code class="docutils literal notranslate"><span class="pre">drop</span></code>, <code class="docutils literal notranslate"><span class="pre">rename</span></code> (defaulting <code class="docutils literal notranslate"><span class="pre">geom</span></code> → <code class="docutils literal notranslate"><span class="pre">geometry</span></code>), standardizes <code class="docutils literal notranslate"><span class="pre">geometry</span></code> to WKB with <code class="docutils literal notranslate"><span class="pre">EPSG:4326</span></code>, and applies <code class="docutils literal notranslate"><span class="pre">scale</span></code>.</p>
+</section>
+<hr class="docutils" />
+<section id="step-5-parallel-per-tehsil-wfs-downloads">
+<h3>Step 5 — Parallel per-tehsil WFS downloads<a class="headerlink" href="#step-5-parallel-per-tehsil-wfs-downloads" title="Link to this heading">#</a></h3>
+<p>For every non-base <code class="docutils literal notranslate"><span class="pre">type</span> <span class="pre">=</span> <span class="pre">&quot;collection&quot;</span></code> layer in <code class="docutils literal notranslate"><span class="pre">[[layers]]</span></code>, <code class="docutils literal notranslate"><span class="pre">_create_tehsil_map</span></code> converts each active tehsil’s state/district/tehsil names into lowercase underscore slugs via <code class="docutils literal notranslate"><span class="pre">clean_label()</span></code> and enqueues one <code class="docutils literal notranslate"><span class="pre">download_and_convert_geojson</span></code> job onto the <code class="docutils literal notranslate"><span class="pre">meta</span></code> queue (<code class="docutils literal notranslate"><span class="pre">job_timeout=3600</span></code>).</p>
+<p>Each <code class="docutils literal notranslate"><span class="pre">meta</span></code> worker:</p>
+<ol class="arabic simple">
+<li><p>Fills <code class="docutils literal notranslate"><span class="pre">{district}</span></code> and <code class="docutils literal notranslate"><span class="pre">{tehsil}</span></code> into <code class="docutils literal notranslate"><span class="pre">url_template</span></code> and fetches GeoJSON via HTTP (<code class="docutils literal notranslate"><span class="pre">timeout=30</span></code>).</p></li>
+<li><p>Reads the GeoJSON with <code class="docutils literal notranslate"><span class="pre">polars_st.read_file</span></code> (skipping empty responses).</p></li>
+<li><p>Applies <code class="docutils literal notranslate"><span class="pre">rename_and_drop</span></code> (which also lowercases all column names) and <code class="docutils literal notranslate"><span class="pre">apply_scaling</span></code>.</p></li>
+<li><p>Normalizes <code class="docutils literal notranslate"><span class="pre">geom</span></code> → <code class="docutils literal notranslate"><span class="pre">geometry</span></code> and tags every row with <code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">district</span></code>, and <code class="docutils literal notranslate"><span class="pre">tehsil</span></code>.</p></li>
+<li><p>Writes ZSTD Parquet to <code class="docutils literal notranslate"><span class="pre">{TEMP_PATH}/{layer}_{district}_{tehsil}.parquet</span></code> and deletes the temporary GeoJSON.</p></li>
+</ol>
+<p>The orchestrator polls <code class="docutils literal notranslate"><span class="pre">poll_completion</span></code> every 5 seconds until all <code class="docutils literal notranslate"><span class="pre">meta</span></code> tasks are <code class="docutils literal notranslate"><span class="pre">finished</span></code> or <code class="docutils literal notranslate"><span class="pre">failed</span></code>, then lazily scans <code class="docutils literal notranslate"><span class="pre">{TEMP_PATH}/{layer}_*.parquet</span></code> per layer with <code class="docutils literal notranslate"><span class="pre">pl.concat(...,</span> <span class="pre">how=&quot;diagonal_relaxed&quot;)</span></code>.</p>
+</section>
+<hr class="docutils" />
+<section id="step-6-per-layer-post-processing-materialization">
+<h3>Step 6 — Per-layer post-processing &amp; materialization<a class="headerlink" href="#step-6-per-layer-post-processing-materialization" title="Link to this heading">#</a></h3>
+<p>For each attribute layer, the orchestrator runs in order:</p>
+<ol class="arabic simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">split_cols</span></code> — parses range strings (e.g. <code class="docutils literal notranslate"><span class="pre">&quot;30</span> <span class="pre">-</span> <span class="pre">200&quot;</span></code>) into <code class="docutils literal notranslate"><span class="pre">col_min</span></code> / <code class="docutils literal notranslate"><span class="pre">col_max</span></code> <code class="docutils literal notranslate"><span class="pre">Float64</span></code> columns.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">unnest_json_cols</span></code> — sniffs JSON dictionary strings in <code class="docutils literal notranslate"><span class="pre">prefix_YYYY</span></code> columns and expands them into typed columns.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">prefix_cols</span></code> — prepends a 2-character layer prefix (e.g. <code class="docutils literal notranslate"><span class="pre">te_</span></code> for <code class="docutils literal notranslate"><span class="pre">terrain</span></code>) to non-common columns to avoid name collisions during merge.</p></li>
+</ol>
+<p>Each layer is sunk to <code class="docutils literal notranslate"><span class="pre">{tmpdir}/{layer}.parquet</span></code> and re-scanned lazily.</p>
+<p><em>Why sink intermediate Parquets?</em> Materializing each cleaned layer breaks Polars’ deep logical query plan across dozens of tehsil files and complex regex/JSON expressions, preventing memory spikes and planner slowdowns.</p>
+</section>
+<hr class="docutils" />
+<section id="step-7-partition-null-check-and-multi-layer-merge">
+<h3>Step 7 — Partition null-check and multi-layer merge<a class="headerlink" href="#step-7-partition-null-check-and-multi-layer-merge" title="Link to this heading">#</a></h3>
+<p>Before merging, if any <code class="docutils literal notranslate"><span class="pre">partition_by</span></code> column (other than <code class="docutils literal notranslate"><span class="pre">&quot;year&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;date&quot;</span></code>) exists on <code class="docutils literal notranslate"><span class="pre">base</span></code>, rows with <code class="docutils literal notranslate"><span class="pre">null</span></code> in that partition column are dropped with a warning (typically entities outside the super-layer coverage area).</p>
+<p><code class="docutils literal notranslate"><span class="pre">merge_all_layers</span></code> then:</p>
+<ol class="arabic simple">
+<li><p>Casts <code class="docutils literal notranslate"><span class="pre">entity_key</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">mws_id</span></code>) to <code class="docutils literal notranslate"><span class="pre">Utf8</span></code> on <code class="docutils literal notranslate"><span class="pre">base</span></code> and all attribute layers to prevent join type mismatches.</p></li>
+<li><p>Extracts location metadata (<code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">district</span></code>, <code class="docutils literal notranslate"><span class="pre">tehsil</span></code>) from the first available layer in priority order (<code class="docutils literal notranslate"><span class="pre">terrain</span></code>, <code class="docutils literal notranslate"><span class="pre">soge</span></code>, <code class="docutils literal notranslate"><span class="pre">aquifer</span></code>, <code class="docutils literal notranslate"><span class="pre">cropping_intensity</span></code>, <code class="docutils literal notranslate"><span class="pre">deltaG_fortnight</span></code>, <code class="docutils literal notranslate"><span class="pre">deltaG_well_depth</span></code>, then others) and left-joins it onto <code class="docutils literal notranslate"><span class="pre">base</span></code>.</p></li>
+<li><p>Drops <code class="docutils literal notranslate"><span class="pre">id</span></code>, <code class="docutils literal notranslate"><span class="pre">tehsil</span></code>, <code class="docutils literal notranslate"><span class="pre">district</span></code>, <code class="docutils literal notranslate"><span class="pre">state</span></code>, <code class="docutils literal notranslate"><span class="pre">geometry</span></code>, and <code class="docutils literal notranslate"><span class="pre">area_in_ha</span></code> from each attribute layer (the base layer is authoritative).</p></li>
+<li><p>Deduplicates each attribute layer on <code class="docutils literal notranslate"><span class="pre">entity_key</span></code> (<code class="docutils literal notranslate"><span class="pre">group_by(entity_key).agg(pl.all().drop_nulls().first())</span></code>) because polygons straddling tehsil borders appear in multiple WFS slices.</p></li>
+<li><p>Left-joins every attribute layer onto <code class="docutils literal notranslate"><span class="pre">base</span></code> on <code class="docutils literal notranslate"><span class="pre">entity_key</span></code>.</p></li>
+</ol>
+<p>The merged frame is sunk to <code class="docutils literal notranslate"><span class="pre">{tmpdir}/merged.parquet</span></code> to break the join plan.</p>
+</section>
+<hr class="docutils" />
+<section id="step-8-admin-boundary-fill-optional-automatic-fallback">
+<h3>Step 8 — Admin boundary fill (optional / automatic fallback)<a class="headerlink" href="#step-8-admin-boundary-fill-optional-automatic-fallback" title="Link to this heading">#</a></h3>
+<p>If any base entity had no matching attribute data (<code class="docutils literal notranslate"><span class="pre">missing_df.height</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>) or <code class="docutils literal notranslate"><span class="pre">add_admin</span> <span class="pre">=</span> <span class="pre">true</span></code> is set in the descriptor, <code class="docutils literal notranslate"><span class="pre">fill_missing_admin_boundaries</span></code> checks for rows with null or blank <code class="docutils literal notranslate"><span class="pre">state</span></code>:</p>
+<ul class="simple">
+<li><p>Rows that already have scalar admin strings are wrapped into 1-element <code class="docutils literal notranslate"><span class="pre">List[String]</span></code> values.</p></li>
+<li><p>Missing rows are spatially joined in <strong>batches of 25,000</strong> via DuckDB <code class="docutils literal notranslate"><span class="pre">ST_Intersects</span></code> against <code class="docutils literal notranslate"><span class="pre">TEHSIL_BOUNDS</span></code> (<code class="docutils literal notranslate"><span class="pre">STATE</span></code>, <code class="docutils literal notranslate"><span class="pre">District</span></code>, <code class="docutils literal notranslate"><span class="pre">TEHSIL</span></code>, <code class="docutils literal notranslate"><span class="pre">geom</span></code>), normalized (title-case, disputed-territory labels stripped), and aggregated into sorted, deduplicated <code class="docutils literal notranslate"><span class="pre">List[String]</span></code> columns.</p></li>
+</ul>
+<p><em>Why <code class="docutils literal notranslate"><span class="pre">List[String]</span></code> and 25,000-row batches?</em> Large entities like watersheds frequently cross multiple tehsil or district borders; storing lists preserves every overlapping jurisdiction without duplicating geometry rows, while batching prevents DuckDB spatial joins from exceeding <code class="docutils literal notranslate"><span class="pre">DUCKDB_MEMORY_LIMIT</span></code>.</p>
+<p><em>(Note: If every row already has non-empty admin columns, <code class="docutils literal notranslate"><span class="pre">fill_missing_admin_boundaries</span></code> leaves the scalar strings untouched.)</em></p>
+</section>
+<hr class="docutils" />
+<section id="step-9-column-classification-geoparquet-bloom-filters-and-metadata">
+<h3>Step 9 — Column classification, GeoParquet &amp; Bloom filters, and metadata<a class="headerlink" href="#step-9-column-classification-geoparquet-bloom-filters-and-metadata" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">classify_columns</span></code> assigns every column in <code class="docutils literal notranslate"><span class="pre">merged.parquet</span></code> to <code class="docutils literal notranslate"><span class="pre">static</span></code>, <code class="docutils literal notranslate"><span class="pre">sub-annual</span></code>, or <code class="docutils literal notranslate"><span class="pre">annual</span></code> (dropping columns containing <code class="docutils literal notranslate"><span class="pre">&quot;net&quot;</span></code>):</p>
+<ol class="arabic simple">
+<li><p><strong>Static (<code class="docutils literal notranslate"><span class="pre">_write_static_geoparquet_duckdb</span></code>)</strong>:</p>
+<ul class="simple">
+<li><p>Exported via DuckDB <code class="docutils literal notranslate"><span class="pre">COPY</span></code> with <code class="docutils literal notranslate"><span class="pre">ST_SetCRS(...,</span> <span class="pre">'EPSG:4326')</span></code> and a <code class="docutils literal notranslate"><span class="pre">bbox</span></code> struct (<code class="docutils literal notranslate"><span class="pre">xmin</span></code>, <code class="docutils literal notranslate"><span class="pre">ymin</span></code>, <code class="docutils literal notranslate"><span class="pre">xmax</span></code>, <code class="docutils literal notranslate"><span class="pre">ymax</span></code>).</p></li>
+<li><p>Post-processed row-group-by-row-group via PyArrow (<code class="docutils literal notranslate"><span class="pre">_patch_geoparquet_metadata</span></code>) to upgrade GeoParquet metadata from <code class="docutils literal notranslate"><span class="pre">1.0.0</span></code> to <strong><code class="docutils literal notranslate"><span class="pre">1.1.0</span></code></strong>, inject <code class="docutils literal notranslate"><span class="pre">covering.bbox</span></code>, and add <strong>Bloom filters</strong> on <code class="docutils literal notranslate"><span class="pre">entity_key</span></code>, string columns containing <code class="docutils literal notranslate"><span class="pre">&quot;id&quot;</span></code>, and non-ID string columns (excluding <code class="docutils literal notranslate"><span class="pre">geometry</span></code>) with $\ge 30%$ distinct values in row group 0.</p></li>
+<li><p>Written to <code class="docutils literal notranslate"><span class="pre">{output_path}/static.parquet</span></code> (unpartitioned) or <code class="docutils literal notranslate"><span class="pre">{output_path}/static/&lt;partition&gt;=&lt;val&gt;/data_N.parquet</span></code> (Hive-partitioned).</p></li>
+</ul>
+</li>
+<li><p><strong>Annual &amp; Sub-Annual (<code class="docutils literal notranslate"><span class="pre">_write_temporal_parquet_polars</span></code>)</strong>:</p>
+<ul class="simple">
+<li><p>Wide temporal columns are grouped by date (<code class="docutils literal notranslate"><span class="pre">YYYY-MM-DD</span></code>) or year (<code class="docutils literal notranslate"><span class="pre">YYYY</span></code>) and resolved to the widest numeric supertype across periods (<code class="docutils literal notranslate"><span class="pre">Boolean</span> <span class="pre">&lt;</span> <span class="pre">Int8..64</span> <span class="pre">&lt;</span> <span class="pre">Float32</span> <span class="pre">&lt;</span> <span class="pre">Float64</span></code>).</p></li>
+<li><p>Each time-period slice is sunk individually to a temporary Parquet file before scanning and writing via <code class="docutils literal notranslate"><span class="pre">pl.PartitionBy</span></code> (if <code class="docutils literal notranslate"><span class="pre">partition_by</span></code> is set). <em>Why sink per slice?</em> Avoiding a single <code class="docutils literal notranslate"><span class="pre">N_periods</span> <span class="pre">×</span> <span class="pre">15M_rows</span></code> <code class="docutils literal notranslate"><span class="pre">concat</span></code> plan prevents Polars from materializing the full exploded table in RAM.</p></li>
+<li><p>Post-processed with <code class="docutils literal notranslate"><span class="pre">_apply_bloom_filters_to_dir</span></code> and <code class="docutils literal notranslate"><span class="pre">_normalize_parquet_filenames</span></code> (<code class="docutils literal notranslate"><span class="pre">00000000.parquet</span></code> → <code class="docutils literal notranslate"><span class="pre">data_0.parquet</span></code>).</p></li>
+</ul>
+</li>
+<li><p><strong>Metadata &amp; Cleanup</strong>:</p>
+<ul class="simple">
+<li><p>Writes <code class="docutils literal notranslate"><span class="pre">{output_path}/metadata.json</span></code> containing <code class="docutils literal notranslate"><span class="pre">created_at</span></code> (UTC ISO-8601), <code class="docutils literal notranslate"><span class="pre">timezone</span></code>, and the serialized <code class="docutils literal notranslate"><span class="pre">LayerConversionRequest</span></code>.</p></li>
+<li><p>Deletes <code class="docutils literal notranslate"><span class="pre">{tmpdir}</span></code> and any <code class="docutils literal notranslate"><span class="pre">*.parquet</span></code> scratch files in <code class="docutils literal notranslate"><span class="pre">TEMP_PATH</span></code>.</p></li>
+</ul>
+</li>
+</ol>
+</section>
+</section>
+<hr class="docutils" />
+<section id="standardise-pipeline-post-api-v1-vector-standardise">
+<h2>Standardise Pipeline (<code class="docutils literal notranslate"><span class="pre">POST</span> <span class="pre">/api/v1/vector/standardise</span></code>)<a class="headerlink" href="#standardise-pipeline-post-api-v1-vector-standardise" title="Link to this heading">#</a></h2>
+<p>When you already have pre-built <code class="docutils literal notranslate"><span class="pre">static</span></code>, <code class="docutils literal notranslate"><span class="pre">annual</span></code>, and/or <code class="docutils literal notranslate"><span class="pre">sub-annual</span></code> Parquet files and want to apply <code class="docutils literal notranslate"><span class="pre">cs-geodata</span></code>’s cloud-native optimizations without re-running GeoServer downloads or merges, <code class="docutils literal notranslate"><span class="pre">run_standardise</span></code> executes:</p>
+<ol class="arabic simple">
+<li><p>Reads <code class="docutils literal notranslate"><span class="pre">static_input</span></code> in DuckDB, computes a Hilbert sort order (<code class="docutils literal notranslate"><span class="pre">ORDER</span> <span class="pre">BY</span> <span class="pre">[partition_by,]</span> <span class="pre">ST_Hilbert(geom)</span></code>), exports a lightweight <code class="docutils literal notranslate"><span class="pre">(key,</span> <span class="pre">h_index)</span></code> mapping table if temporal inputs are present, and writes GeoParquet <code class="docutils literal notranslate"><span class="pre">1.1.0</span></code> with <code class="docutils literal notranslate"><span class="pre">bbox</span></code> and Bloom filters.</p></li>
+<li><p>Joins <code class="docutils literal notranslate"><span class="pre">annual_input</span></code> and/or <code class="docutils literal notranslate"><span class="pre">sub_annual_input</span></code> against <code class="docutils literal notranslate"><span class="pre">h_index</span></code> on <code class="docutils literal notranslate"><span class="pre">key</span></code>, sorts by <code class="docutils literal notranslate"><span class="pre">[partition_by,</span> <span class="pre">year,</span> <span class="pre">h_index]</span></code>, drops <code class="docutils literal notranslate"><span class="pre">h_index</span></code>, and writes partitioned or single-file Parquet with Bloom filters and <code class="docutils literal notranslate"><span class="pre">data_N.parquet</span></code> naming.
+<em>Why <code class="docutils literal notranslate"><span class="pre">h_index</span></code>?</em> Temporal Parquet files lack geometry columns, so they cannot be Hilbert-sorted directly. Propagating <code class="docutils literal notranslate"><span class="pre">h_index</span></code> from the static layer aligns temporal row groups with the exact same spatial locality as <code class="docutils literal notranslate"><span class="pre">static</span></code>.</p></li>
+<li><p>Writes <code class="docutils literal notranslate"><span class="pre">{output_path}/metadata.json</span></code>.</p></li>
+</ol>
+</section>
+<hr class="docutils" />
+<section id="status-polling">
+<h2>Status Polling<a class="headerlink" href="#status-polling" title="Link to this heading">#</a></h2>
+<p>Poll <code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">/api/v1/status?task_id={task_id}</span></code> to inspect job progress (<code class="docutils literal notranslate"><span class="pre">queued</span></code>, <code class="docutils literal notranslate"><span class="pre">started</span></code>, <code class="docutils literal notranslate"><span class="pre">finished</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code>, or <code class="docutils literal notranslate"><span class="pre">not</span> <span class="pre">found</span></code>).</p>
+</section>
+<section id="flow-diagram">
+<h2>Flow Diagram<a class="headerlink" href="#flow-diagram" title="Link to this heading">#</a></h2>
+<pre  class="mermaid">
+        sequenceDiagram
+    participant Client
+    participant API as API (FastAPI)
+    participant Redis as Redis (RQ)
+    participant Worker as Layer Worker
+    participant Meta as Meta Workers
+    participant GeoServer as GeoServer WFS
+    participant Storage as Storage (S3/Local)
+
+    Client-&gt;&gt;API: POST /api/v1/vector/layers (descriptor_url, output_path)
+    API-&gt;&gt;Redis: Enqueue layer_conversion (layers queue)
+    API--&gt;&gt;Client: { task_id, status: &quot;QUEUED&quot; }
+
+    Worker-&gt;&gt;Redis: Dequeue job
+    Worker-&gt;&gt;Storage: Fetch &amp; validate TOML descriptor
+    Worker-&gt;&gt;Storage: Fetch active_locations CSV &amp; filter versions
+    Worker-&gt;&gt;Storage: Read or convert base layer (Hilbert + super-layer)
+
+    loop For each collection layer × active tehsil
+        Worker-&gt;&gt;Redis: Enqueue job (meta queue)
+    end
+
+    par Parallel tehsil ingestion
+        Meta-&gt;&gt;GeoServer: Fetch WFS GeoJSON
+        Meta-&gt;&gt;Storage: Write cleaned temp Parquet
+    end
+
+    Worker-&gt;&gt;Storage: Scan temp Parquets, split/unnest/prefix &amp; merge
+    Worker-&gt;&gt;Storage: Optional admin boundary fill (TEHSIL_BOUNDS)
+    Worker-&gt;&gt;Storage: Write GeoParquet 1.1.0 + Temporal + Bloom filters + metadata.json
+
+    Client-&gt;&gt;API: GET /api/v1/status?task_id={id}
+    API-&gt;&gt;Redis: Lookup in layers -&gt; base -&gt; meta
+    API--&gt;&gt;Client: { status: &quot;finished&quot; }
+    </pre></section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="architecture.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Architecture</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="base_layer_checks.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Base Layer Pipeline</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>2026, Apoorva Kashyap</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials"></div>
+    </div>
+  </div>
+</footer>
+      <script src="_static/documentation_options.js?v=5929fcd5"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script src="_static/shibuya.js?v=50760d75"></script>
+      <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
+
+
+
+const initStyles = () => {
+    const defaultStyle = document.createElement('style');
+    defaultStyle.textContent = "pre.mermaid {\n    /* Same as .mermaid-container > pre */\n    display: block;\n    width: 100%;\n}\n\npre.mermaid > svg {\n    /* Same as .mermaid-container > pre > svg */\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}";
+    document.head.appendChild(defaultStyle);
+
+    const fullscreenStyle = document.createElement('style');
+    fullscreenStyle.textContent = ".mermaid-container {\n    position: relative;\n    display: flex;\n    flex-direction: row;\n    width: 100%;\n}\n\n.mermaid-container > pre {\n    display: block;\n    width: 100%;\n}\n\n.mermaid-container > pre > svg {\n    height: 500px;\n    width: 100%;\n    max-width: 100% !important;\n}\n\n.mermaid-fullscreen-btn {\n    position: absolute;\n    width: 28px;\n    height: 28px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.3);\n    border-radius: 4px;\n    cursor: pointer;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    transition: all 0.2s;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);\n    font-size: 14px;\n    line-height: 1;\n    padding: 0;\n    color: #333;\n}\n\n.mermaid-fullscreen-btn:hover {\n    opacity: 100% !important;\n    background: rgba(255, 255, 255, 1);\n    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-btn.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.3);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-btn.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 3px 10px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal {\n    display: none;\n    position: fixed !important;\n    top: 0 !important;\n    left: 0 !important;\n    width: 95vw;\n    height: 100vh;\n    background: rgba(255, 255, 255, 0.98);\n    z-index: 9999;\n    padding: 20px;\n    overflow: auto;\n}\n\n.mermaid-fullscreen-modal.dark-theme {\n    background: rgba(0, 0, 0, 0.98);\n}\n\n.mermaid-fullscreen-modal.active {\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen {\n    position: relative;\n    width: 95vw;\n    height: 90vh;\n    max-width: 95vw;\n    max-height: 90vh;\n    background: white;\n    border-radius: 8px;\n    padding: 20px;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);\n    overflow: auto;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen.dark-theme {\n    background: #1a1a1a;\n    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8);\n}\n\n.mermaid-container-fullscreen pre.mermaid {\n    width: 100%;\n    height: 100%;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n}\n\n.mermaid-container-fullscreen .mermaid svg {\n    height: 100% !important;\n    width: 100% !important;\n    cursor: grab;\n}\n\n.mermaid-fullscreen-close {\n    position: fixed !important;\n    top: 20px !important;\n    right: 20px !important;\n    width: 40px;\n    height: 40px;\n    background: rgba(255, 255, 255, 0.95);\n    border: 1px solid rgba(0, 0, 0, 0.2);\n    border-radius: 50%;\n    cursor: pointer;\n    z-index: 10000;\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);\n    transition: all 0.2s;\n    font-size: 24px;\n    line-height: 1;\n    color: #333;\n}\n\n.mermaid-fullscreen-close:hover {\n    background: white;\n    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);\n    transform: scale(1.1);\n}\n\n.mermaid-fullscreen-close.dark-theme {\n    background: rgba(50, 50, 50, 0.95);\n    border: 1px solid rgba(255, 255, 255, 0.2);\n    color: #e0e0e0;\n}\n\n.mermaid-fullscreen-close.dark-theme:hover {\n    background: rgba(60, 60, 60, 1);\n    box-shadow: 0 6px 16px rgba(255, 255, 255, 0.2);\n}\n\n.mermaid-fullscreen-modal .mermaid-fullscreen-btn {\n    display: none !important;\n}";
+    document.head.appendChild(fullscreenStyle);
+}
+
+// Detect if page has dark background
+const isDarkTheme = () => {
+    // We use a set of heuristics:
+    // 1. Check for common dark mode classes or attributes
+    // 2. Check computed background color brightness
+    if (document.documentElement.classList.contains('dark') ||
+        document.documentElement.getAttribute('data-theme') === 'dark' ||
+        document.body.classList.contains('dark') ||
+        document.body.getAttribute('data-theme') === 'dark') {
+        // console.log("Dark theme detected via class/attribute");
+        return true;
+    }
+    if (document.documentElement.classList.contains('light') ||
+        document.documentElement.getAttribute('data-theme') === 'light' ||
+        document.body.classList.contains('light') ||
+        document.body.getAttribute('data-theme') === 'light') {
+        // console.log("Light theme detected via class/attribute");
+        return false;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        // console.log("Dark theme detected via prefers-color-scheme");
+        return true;
+    }
+    const bgColor = window.getComputedStyle(document.body).backgroundColor;
+    const match = bgColor.match(/rgb\((\d+),\s*(\d+),\s*(\d+)/);
+    if (match) {
+        const r = parseInt(match[1]);
+        const g = parseInt(match[2]);
+        const b = parseInt(match[3]);
+        const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+        // console.log("Background color brightness:", brightness);
+        return brightness < 128;
+    }
+    // console.log("No dark or light theme detected, defaulting to light theme");
+    return false;
+};
+
+let darkTheme = isDarkTheme();
+let modal = null;
+let modalContent = null;
+let previousScrollOffset = [window.scrollX, window.scrollY];
+let _lazyObserver = null;
+let _renderQueue = Promise.resolve();
+let closeModal = () => {};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal?.classList.contains('active')) {
+        closeModal();
+    }
+});
+
+// Apply d3 zoom to each SVG. Idempotent: an SVG already wrapped is skipped,
+// so this is safe to call both for the initial batch and for diagrams that
+// render lazily once they become visible.
+const addZoomToSvgs = (svgs) => {
+    svgs.each(function() {
+        if (this.getAttribute('data-zoom-applied') === 'true') return;
+        var svg = d3.select(this);
+        svg.html("<g class='wrapper'>" + svg.html() + "</g>");
+        var inner = svg.select("g");
+        var zoom = d3.zoom().on("zoom", function(event) {
+            inner.attr("transform", event.transform);
+        });
+        svg.call(zoom);
+        this.setAttribute('data-zoom-applied', 'true');
+    });
+};
+
+const runMermaid = async (rerun) => {
+    console.log("Running mermaid diagrams, rerun =", rerun);
+    // clear all existing mermaid charts
+    let all_mermaids = document.querySelectorAll(".mermaid");
+
+    if (rerun) {
+        // Disconnect any previous lazy rendering observer
+        if (_lazyObserver) {
+            _lazyObserver.disconnect();
+            _lazyObserver = null;
+        }
+
+        all_mermaids.forEach((el) => {
+            el.removeAttribute('data-mermaid-deferred');
+            el.removeAttribute('data-mermaid-render-failed');
+            if(!el.hasAttribute("data-original-code")) {
+                // store original code
+                // console.log(`Storing original code for first run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+            if(el.getAttribute("data-processed") === "true") {
+                // remove and restore original
+                el.removeAttribute("data-processed");
+                // console.log(`Restoring original code for re-run: `, el.getAttribute('data-original-code'));
+                el.innerHTML = el.getAttribute('data-original-code');
+            } else {
+                // store original code
+                // console.log(`Storing original code for re-run: `, el.innerHTML);
+                el.setAttribute('data-original-code', el.innerHTML);
+            }
+        });
+
+        // Separate visible and hidden elements. Mermaid's layout engine measures
+        // text dimensions via the DOM, which fails for elements hidden by a parent
+        // (e.g., Reveal.js non-active slides, sphinx-design unopened tabs),
+        // producing broken SVGs. Render visible elements now, defer hidden ones.
+        const visible = [];
+        const hidden = [];
+        all_mermaids.forEach((el) => {
+            // offsetParent is null for display:none ancestors.
+            // getClientRects().length > 0 catches position:fixed elements
+            // (which also have null offsetParent but are still visible).
+            if (el.offsetParent !== null || el.getClientRects().length > 0) {
+                visible.push(el);
+            } else {
+                hidden.push(el);
+                el.setAttribute('data-mermaid-deferred', 'true');
+            }
+        });
+
+        if (visible.length > 0) {
+            try {
+                await mermaid.run({ nodes: visible });
+            } catch (e) {
+                console.error("Mermaid rendering failed:", e);
+            }
+        }
+
+        // Lazily render hidden elements when they become visible.
+        // Uses a promise chain (_renderQueue) to serialize rendering,
+        // since IntersectionObserver may report multiple entries at once
+        // and mermaid.run() is not safe to call concurrently.
+        if (hidden.length > 0) {
+            if (typeof IntersectionObserver === 'undefined') {
+                console.warn("IntersectionObserver not available; hidden mermaid diagrams will not render.");
+            } else {
+                _renderQueue = Promise.resolve();
+                _lazyObserver = new IntersectionObserver((entries) => {
+                    for (const entry of entries) {
+                        if (entry.isIntersecting && entry.target.getAttribute("data-processed") !== "true") {
+                            _lazyObserver.unobserve(entry.target);
+                            const el = entry.target;
+                            _renderQueue = _renderQueue.then(async () => {
+                                try {
+                                    await mermaid.run({ nodes: [el] });
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    // Apply zoom to the now-rendered diagram, matching
+                                    // the decoration visible diagrams receive.
+                                    if (false) {
+                                        addZoomToSvgs(d3.selectAll("").select(function() {
+                                            return this.querySelector("svg");
+                                        }));
+                                    }
+                                } catch (e) {
+                                    console.error("Mermaid deferred rendering failed:", e);
+                                    el.removeAttribute('data-mermaid-deferred');
+                                    el.setAttribute('data-mermaid-render-failed', 'true');
+                                }
+                            });
+                        }
+                    }
+                });
+                hidden.forEach((el) => _lazyObserver.observe(el));
+            }
+        }
+    }
+
+    all_mermaids = document.querySelectorAll(".mermaid");
+    // Exclude deferred (hidden) and render-failed elements from completion checks
+    const mermaids_active = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])");
+    const mermaids_processed = document.querySelectorAll(".mermaid:not([data-mermaid-deferred]):not([data-mermaid-render-failed])[data-processed='true']");
+
+    if (false) {
+        const mermaids_to_add_zoom = 0 === -1 ? mermaids_active.length : 0;
+        if(mermaids_to_add_zoom > 0) {
+            var svgs = d3.selectAll("").select(function() {
+                return this.querySelector("svg");
+            });
+            // Wait until every active (visible) diagram has rendered. Deferred
+            // diagrams are excluded, so a fixed d3_node_count that counts a
+            // hidden diagram no longer loops forever waiting for its SVG.
+            if(mermaids_active.length !== mermaids_processed.length) {
+                setTimeout(() => runMermaid(false), 200);
+                return;
+            }
+            addZoomToSvgs(svgs);
+        }
+    } else if(mermaids_active.length !== mermaids_processed.length) {
+        // Wait for mermaid to process all diagrams
+        setTimeout(() => runMermaid(false), 200);
+        return;
+    }
+
+    // Stop here if not adding fullscreen capability
+    if (!true) return;
+
+    if (modal !== null ) {
+        // Destroy existing modal
+        modal.remove();
+        modal = null;
+        modalContent = null;
+    }
+
+    modal = document.createElement('div');
+    modal.className = 'mermaid-fullscreen-modal' + (darkTheme ? ' dark-theme' : '');
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', 'Fullscreen diagram viewer');
+    modal.innerHTML = `
+        <button class="mermaid-fullscreen-close${darkTheme ? ' dark-theme' : ''}" aria-label="Close fullscreen">✕</button>
+        <div class="mermaid-container-fullscreen${darkTheme ? ' dark-theme' : ''}"></div>
+    `;
+    document.body.appendChild(modal);
+
+    modalContent = modal.querySelector('.mermaid-container-fullscreen');
+    const closeBtn = modal.querySelector('.mermaid-fullscreen-close');
+
+    closeModal = () => {
+        modal.classList.remove('active');
+        modalContent.innerHTML = '';
+        document.body.style.overflow = ''
+        window.scrollTo({left: previousScrollOffset[0], top: previousScrollOffset[1], behavior: 'instant'});
+    };
+
+    closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+    });
+    document.querySelectorAll('.mermaid').forEach((mermaidDiv) => {
+        if (mermaidDiv.parentNode.classList.contains('mermaid-container') ||
+            mermaidDiv.closest('.mermaid-fullscreen-modal')) {
+            // Already processed, adjust button class if needed
+            const existingBtn = mermaidDiv.parentNode.querySelector('.mermaid-fullscreen-btn');
+            if (existingBtn) {
+                existingBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+            }
+            return;
+        }
+
+        const container = document.createElement('div');
+        container.className = 'mermaid-container';
+        mermaidDiv.parentNode.insertBefore(container, mermaidDiv);
+        container.appendChild(mermaidDiv);
+
+        const fullscreenBtn = document.createElement('button');
+        fullscreenBtn.className = 'mermaid-fullscreen-btn' + (darkTheme ? ' dark-theme' : '');
+        fullscreenBtn.setAttribute('aria-label', 'View diagram in fullscreen');
+        fullscreenBtn.textContent = "\u26f6";
+        fullscreenBtn.style.opacity = "50%";
+
+        // Calculate dynamic position based on diagram's margin and padding
+        const diagramStyle = window.getComputedStyle(mermaidDiv);
+        const marginTop = parseFloat(diagramStyle.marginTop) || 0;
+        const marginRight = parseFloat(diagramStyle.marginRight) || 0;
+        const paddingTop = parseFloat(diagramStyle.paddingTop) || 0;
+        const paddingRight = parseFloat(diagramStyle.paddingRight) || 0;
+        fullscreenBtn.style.top = `${marginTop + paddingTop + 4}px`;
+        fullscreenBtn.style.right = `${marginRight + paddingRight + 4}px`;
+
+        fullscreenBtn.addEventListener('click', () => {
+            previousScrollOffset = [window.scrollX, window.scrollY];
+            const clone = mermaidDiv.cloneNode(true);
+            modalContent.innerHTML = '';
+            modalContent.appendChild(clone);
+
+            const svg = clone.querySelector('svg');
+            if (svg) {
+                svg.removeAttribute('width');
+                svg.removeAttribute('height');
+                svg.style.width = '100%';
+                svg.style.height = 'auto';
+                svg.style.maxWidth = '100%';
+                svg.style.display = 'block';
+
+                if (false) {
+                    setTimeout(() => {
+                        const g = svg.querySelector('g');
+                        if (g) {
+                            var svgD3 = d3.select(svg);
+                            svgD3.html("<g class='wrapper'>" + svgD3.html() + "</g>");
+                            var inner = svgD3.select("g");
+                            var zoom = d3.zoom().on("zoom", function(event) {
+                                inner.attr("transform", event.transform);
+                            });
+                            svgD3.call(zoom);
+                        }
+                    }, 100);
+                }
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+        container.appendChild(fullscreenBtn);
+    });
+};
+
+
+
+const load = async () => {
+    initStyles();
+
+
+    await runMermaid(true);
+
+    const reRunIfThemeChanges = async () => {
+        const newDarkTheme = isDarkTheme();
+        if (newDarkTheme !== darkTheme) {
+            darkTheme = newDarkTheme;
+            console.log("Theme change detected, re-running mermaid with", darkTheme ? "dark" : "default", "theme");
+            await mermaid.initialize(
+                {...{"startOnLoad": false},
+                ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+                }
+            );
+            await runMermaid(true);
+        }
+    };
+
+    // Update theme classes when theme changes
+    const themeObserver = new MutationObserver(reRunIfThemeChanges);
+    themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+    themeObserver.observe(document.body, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme']
+    });
+};
+
+
+
+
+
+console.log("Initializing mermaid with", darkTheme ? "dark" : "default", "theme");
+mermaid.initialize(
+    {...{"startOnLoad": false},
+    ...{ darkMode: darkTheme, theme: darkTheme ? "dark" : "default" },
+    }
+);
+
+window.addEventListener("load", load);
+window.runMermaid = runMermaid;</script></body>
+</html>
