@@ -5,7 +5,9 @@ import contextlib
 import warnings
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
+import fsspec  # type: ignore[import-untyped]
 import polars as pl
 import polars_st as st  # type: ignore[import-untyped]
 import requests  # type: ignore[import-untyped]
@@ -50,24 +52,27 @@ def download_and_convert_geojson(
     scale: dict[str, float],
     row_group_size: int = 22000,
 ) -> int:
-    """Download a GeoJSON from GeoServer, clean it, and persist as Parquet.
+    """Download or read a GeoJSON/vector file, clean it, and persist as Parquet.
 
     Combines the former download-only step with the per-tehsil column cleaning
     and admin-boundary tagging that was previously performed on the main thread
     inside ``merge_tehsils_on_layer``. Running this inside an RQ worker frees
     the pipeline orchestrator from the CPU-heavy GDAL GeoJSON parse.
 
+    Supports HTTP/HTTPS URLs, local filesystem paths (or ``file://`` URIs),
+    and ``fsspec``-compatible remote URIs (e.g. ``s3://``).
+
     The output Parquet file is written to
     ``{settings.temp_path}/{layer}_{district}_{tehsil}.parquet``.
 
     Args:
         layer (str): Layer name (used for the output filename).
-        district (str): Slug-form district name used to build the GeoServer URL.
-        tehsil (str): Slug-form tehsil name used to build the GeoServer URL.
+        district (str): Slug-form district name used to build the source URL/path.
+        tehsil (str): Slug-form tehsil name used to build the source URL/path.
         state_name (str): Human-readable state label to tag each row.
         district_name (str): Human-readable district label to tag each row.
         tehsil_name (str): Human-readable tehsil label to tag each row.
-        url_template (str): WFS URL template with {district} and {tehsil} placeholders.
+        url_template (str): URL or file path template with {district} and {tehsil} placeholders.
         cols_rename (dict[str, str]): Column rename mapping to apply after reading the file.
         cols_drop (list[str]): Column names to drop after reading the file.
         scale (dict[str, float]): Scaling factor mapping to apply after reading the file.
@@ -82,22 +87,48 @@ def download_and_convert_geojson(
         f"Fetching + converting layer={layer} district={district} tehsil={tehsil}"
     )
 
-    response = requests.get(url, timeout=30)
-    if response.status_code != 200:
-        logger.warning(
-            f"HTTP {response.status_code} for {layer}/{district}/{tehsil} — skipping"
-        )
-        return -1
+    parsed = urlparse(url)
+    is_http = parsed.scheme in ("http", "https")
+    is_local = parsed.scheme in ("", "file")
 
-    geojson_path = f"{settings.temp_path}/{layer}_{district}_{tehsil}.geojson"
+    temp_geojson_path: str | None = None
     parquet_path = f"{settings.temp_path}/{layer}_{district}_{tehsil}.parquet"
 
     try:
-        with open(geojson_path, "w") as fh:
-            fh.write(response.text)
+        if is_local:
+            local_path = Path(unquote(parsed.path) if parsed.scheme == "file" else url)
+            if not local_path.is_file():
+                logger.warning(
+                    f"Local file not found for {layer}/{district}/{tehsil}: {local_path} — skipping"
+                )
+                return -1
+            read_path = str(local_path)
+        elif is_http:
+            response = requests.get(url, timeout=30)
+            if response.status_code != 200:
+                logger.warning(
+                    f"HTTP {response.status_code} for {layer}/{district}/{tehsil} — skipping"
+                )
+                return -1
+            temp_geojson_path = (
+                f"{settings.temp_path}/{layer}_{district}_{tehsil}.geojson"
+            )
+            with open(temp_geojson_path, "w") as fh:
+                fh.write(response.text)
+            read_path = temp_geojson_path
+        else:
+            temp_geojson_path = (
+                f"{settings.temp_path}/{layer}_{district}_{tehsil}.geojson"
+            )
+            with (
+                fsspec.open(url, "rb") as src_fh,
+                open(temp_geojson_path, "wb") as dst_fh,
+            ):
+                dst_fh.write(src_fh.read())
+            read_path = temp_geojson_path
 
         warnings.filterwarnings("ignore", category=RuntimeWarning, module="pyogrio")
-        df = st.read_file(geojson_path)
+        df = st.read_file(read_path)
 
         if df.is_empty():
             logger.warning(f"Empty GeoJSON for {layer}/{district}/{tehsil} — skipping")
@@ -136,7 +167,8 @@ def download_and_convert_geojson(
         return -1
 
     finally:
-        Path(geojson_path).unlink(missing_ok=True)
+        if temp_geojson_path is not None:
+            Path(temp_geojson_path).unlink(missing_ok=True)
 
 
 async def convert_base(

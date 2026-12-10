@@ -35,7 +35,7 @@ class LayerDescriptor(BaseModel):
     url_template: str | None = Field(
         default=None,
         description=(
-            "WFS URL template with {district} and {tehsil} placeholders "
+            "URL or file path template with {district} and {tehsil} placeholders "
             "(used for type='collection')."
         ),
     )
